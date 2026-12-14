@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Users,
@@ -9,6 +9,7 @@ import {
   Upload,
   Settings as SettingsIcon,
   TrendingUp,
+  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -16,6 +17,8 @@ import { useWorkspace } from "@/lib/workspace-context";
 import { DataSourceBadge } from "./ui/DataSource";
 import { cx } from "./ui/primitives";
 import { SupabaseSetupNotice } from "./SupabaseSetupNotice";
+import { createClient } from "@/lib/supabase/client";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 interface NavItem {
   href: string;
@@ -52,7 +55,19 @@ function Logo() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { settings, status } = useWorkspace();
+  const authConfigured = Boolean(getSupabasePublicEnv());
+
+  async function handleSignOut() {
+    const supabase = createClient();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    router.replace("/auth/login");
+    router.refresh();
+  }
+
+  if (pathname.startsWith("/auth/")) return <>{children}</>;
   const initial = (settings.profileName || settings.workspaceName || "U").trim()[0]?.toUpperCase();
 
   return (
@@ -98,6 +113,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           {status === "ready" && <DataSourceBadge className="mt-3" />}
+          {authConfigured && (
+            <button type="button" onClick={handleSignOut} className="mt-3 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-xs font-medium text-stone-600 hover:bg-stone-100 hover:text-stone-900">
+              <LogOut className="h-4 w-4" aria-hidden /> Sign out
+            </button>
+          )}
         </div>
       </aside>
 
@@ -106,7 +126,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/" aria-label="AI Profitability Intelligence home">
           <Logo />
         </Link>
-        {status === "ready" && <DataSourceBadge />}
+        <div className="flex items-center gap-3">
+          {status === "ready" && <DataSourceBadge />}
+          {authConfigured && <button type="button" onClick={handleSignOut} aria-label="Sign out" className="rounded-lg p-2 text-stone-500 hover:bg-stone-100"><LogOut className="h-4 w-4" aria-hidden /></button>}
+        </div>
       </header>
 
       <main className="px-4 pb-28 pt-6 sm:px-6 lg:ml-64 lg:px-10 lg:pb-12 lg:pt-10">
