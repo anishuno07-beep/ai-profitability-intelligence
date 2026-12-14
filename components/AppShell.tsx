@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useWorkspace } from "@/lib/workspace-context";
 import { DataSourceBadge } from "./ui/DataSource";
 import { cx } from "./ui/primitives";
+import { SupabaseSetupNotice } from "./SupabaseSetupNotice";
 
 interface NavItem {
   href: string;
@@ -109,7 +110,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="px-4 pb-28 pt-6 sm:px-6 lg:ml-64 lg:px-10 lg:pb-12 lg:pt-10">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">
+          <SupabaseSetupNotice />
+          {children}
+        </div>
       </main>
 
       {/* Mobile bottom navigation */}
