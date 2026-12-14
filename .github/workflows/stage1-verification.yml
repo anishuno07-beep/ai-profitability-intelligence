@@ -1,9 +1,10 @@
-name: Stage 1 verification
+name: Application verification
 
 on:
   push:
     branches:
       - feature/supabase-stage1
+      - feature/auth-stage2
   pull_request:
     branches:
       - main
