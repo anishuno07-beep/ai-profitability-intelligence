@@ -2,14 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "./lib/supabase/env";
 
+const AUTH_PATHS = ["/auth/login", "/auth/signup", "/auth/callback"];
+
 export async function middleware(request: NextRequest) {
   const env = getSupabasePublicEnv();
 
-  // Keep the existing demo fully usable until a project is configured.
+  // Without Supabase configuration, preserve the original demo experience.
   if (!env) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
-
   const supabase = createServerClient(env.url, env.key, {
     cookies: {
       getAll() {
@@ -18,15 +19,29 @@ export async function middleware(request: NextRequest) {
       setAll(cookiesToSet) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
   });
 
-  // Refresh/validate the session. Route protection is intentionally Stage 2.
-  await supabase.auth.getUser();
+  const { data: { user }, error } = await supabase.auth.getUser();
+  const pathname = request.nextUrl.pathname;
+  const isAuthPath = AUTH_PATHS.some((path) => pathname === path || pathname.startsWith(path + "/"));
+
+  if (isAuthPath) {
+    if (user && !error && pathname !== "/auth/callback") {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+    return response;
+  }
+
+  if (!user || error) {
+    const loginUrl = new URL("/auth/login", request.url);
+    // Only retain a local path; never accept an external redirect target.
+    loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(loginUrl);
+  }
+
   return response;
 }
 
