@@ -50,6 +50,30 @@ lib/workspace-context.tsx  app state, talks only to the repository
 supabase/schema.sql  tables, indexes, row-level security
 ```
 
+## Supabase foundation (Stage 1)
+
+Stage 1 adds cookie-aware Supabase browser/server clients, session-refresh middleware,
+public environment validation, and a non-blocking setup notice. It deliberately does
+**not** enable authentication, cloud persistence, or route protection yet. The existing
+localStorage/demo workspace remains the active data source.
+
+Install dependencies with `npm install`, then copy `.env.example` to `.env.local`
+and set:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-public-publishable-key
+```
+
+The legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is accepted as a fallback. Never expose a
+service-role or secret key in a `NEXT_PUBLIC_` variable or browser code.
+
+Before deployment, refresh and commit `package-lock.json` with the same npm version
+used by CI/Vercel, then run `npm test`, `npm run typecheck`, and `npm run build`.
+Do not configure production environment variables until the Stage 1 preview build
+passes. Authentication, workspace provisioning, RLS hardening, and transactional
+imports are later stages and must be reviewed before enabling real customer data.
+
 ## Connect Supabase
 
 The UI only talks to the `DataRepository` interface in `lib/repository.ts`.
