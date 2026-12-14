@@ -1,0 +1,38 @@
+name: Stage 1 verification
+
+on:
+  push:
+    branches:
+      - feature/supabase-stage1
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies and refresh lockfile
+        run: npm install
+      - name: Run tests
+        run: npm test
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Upload generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-package-lock
+          path: package-lock.json
+          if-no-files-found: error
