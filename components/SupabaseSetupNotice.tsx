@@ -8,7 +8,7 @@ export function SupabaseSetupNotice() {
   if (status.configured) {
     return (
       <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-        Supabase connection settings detected. Sign-in and cloud data are not enabled yet.
+        Supabase connected. Your workspace data is stored in your signed-in cloud account.
       </div>
     );
   }
