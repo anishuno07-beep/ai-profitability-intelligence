@@ -47,7 +47,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         });
         if (authError) throw authError;
         const requestedNext = searchParams.get("next") || "/";
-        const safeNext = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\\\") ? requestedNext : "/";
+        const safeNext = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\\\") && !/[\\u0000-\\u001f]/.test(requestedNext) ? requestedNext : "/";
         router.replace(safeNext);
         router.refresh();
       }
