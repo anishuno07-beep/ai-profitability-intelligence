@@ -61,8 +61,8 @@ function SettingsContent() {
           <Field label="Name" htmlFor="name">
             <input id="name" className={inputClass} value={form.profileName} onChange={(e) => setForm({ ...form, profileName: e.target.value })} autoComplete="name" />
           </Field>
-          <Field label="Email" htmlFor="email" hint={emailError ?? undefined}>
-            <input id="email" type="email" className={inputClass} value={form.profileEmail} onChange={(e) => setForm({ ...form, profileEmail: e.target.value })} autoComplete="email" aria-invalid={Boolean(emailError)} />
+          <Field label="Email" htmlFor="email" hint="This is your signed-in account email. Change it through account authentication settings.">
+            <input id="email" type="email" className={inputClass} value={form.profileEmail} readOnly autoComplete="email" />
           </Field>
         </div>
         {emailError && <p role="alert" className="mt-1 text-xs text-red-600">{emailError}</p>}
