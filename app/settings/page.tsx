@@ -56,7 +56,7 @@ function SettingsContent() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader title="Profile" description="Stored in this browser only until you connect Supabase Auth." />
+        <CardHeader title="Profile" description="Your profile details are saved to your cloud account." />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" htmlFor="name">
             <input id="name" className={inputClass} value={form.profileName} onChange={(e) => setForm({ ...form, profileName: e.target.value })} autoComplete="name" />
@@ -91,7 +91,7 @@ function SettingsContent() {
       </Card>
 
       <Card>
-        <CardHeader title="Data management" description="Everything is stored in this browser until you connect Supabase." />
+        <CardHeader title="Data management" description="Your imported records and settings are saved to your cloud workspace." />
         <dl className="mb-5 grid gap-3 text-sm sm:grid-cols-3">
           <div><dt className="text-xs text-stone-500">Current data</dt><dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium">{sourceLabel}{source === "demo" && <DataSourceBadge />}</dd></div>
           <div><dt className="text-xs text-stone-500">Records</dt><dd className="mt-0.5 font-medium tabular">{formatInt(records.length)}</dd></div>
