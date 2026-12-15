@@ -101,7 +101,7 @@ export const supabaseRepository: DataRepository = {
       .limit(1);
     if (importError) throw new Error("Could not load import history: " + importError.message);
     const latest = imports?.[0];
-    if (!latest) return null;
+    if (!latest) return { source: "empty", records: [] };
     if (latest.file_name === EMPTY_MARKER) return { source: "empty", records: [] };
 
     const records: UsageRecord[] = [];
@@ -178,7 +178,7 @@ export const supabaseRepository: DataRepository = {
     if (error) throw new Error("Could not load profile settings: " + error.message);
     return {
       profileName: profile?.full_name ?? "",
-      profileEmail: profile?.email || email,
+      profileEmail: email,
       workspaceName: workspace.name,
       currency: workspace.currency,
     };
@@ -186,7 +186,7 @@ export const supabaseRepository: DataRepository = {
 
   async saveSettings(settings: Settings) {
     const client = requireClient();
-    const { userId, workspace } = await getWorkspace(client);
+    const { userId, workspace, email } = await getWorkspace(client);
     const { error: workspaceError } = await client
       .from("workspaces")
       .update({ name: settings.workspaceName, currency: settings.currency })
@@ -196,7 +196,7 @@ export const supabaseRepository: DataRepository = {
     const { error: profileError } = await client
       .from("profiles")
       .upsert(
-        { user_id: userId, full_name: settings.profileName, email: settings.profileEmail },
+        { user_id: userId, full_name: settings.profileName, email },
         { onConflict: "user_id" },
       );
     if (profileError) throw new Error("Could not save profile settings: " + profileError.message);
