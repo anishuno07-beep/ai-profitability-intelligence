@@ -1,11 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
-import { AppShell } from "@/components/AppShell";
-import { WorkspaceProvider } from "@/lib/workspace-context";
-import { supabaseRepository } from "@/lib/supabase-repository";
-import { localRepository } from "@/lib/repository";
-import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
   title: {
@@ -26,9 +22,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <WorkspaceProvider repository={getSupabasePublicEnv() ? supabaseRepository : localRepository}>
-          <AppShell>{children}</AppShell>
-        </WorkspaceProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
