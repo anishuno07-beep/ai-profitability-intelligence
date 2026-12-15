@@ -5,6 +5,7 @@ on:
     branches:
       - feature/supabase-stage1
       - feature/auth-stage2
+      - feature/saas-hardening-and-completion
   pull_request:
     branches:
       - main
