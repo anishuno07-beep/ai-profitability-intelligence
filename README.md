@@ -1,156 +1,96 @@
-# AI Profitability Intelligence (MVP)
+# AI Profitability Intelligence
 
-Understand AI API spend, per-customer cost, revenue and profit.
-Next.js 14 · TypeScript · Tailwind CSS · Recharts · Supabase-ready.
+AI usage profitability analytics for teams that need to understand customer revenue, AI spend, and gross profit.
 
-> **Data honesty:** the app ships with a workspace clearly labelled **DEMO DATA**
-> (deterministic, generated, not real). There are no API integrations and no live
-> provider pricing - `ai_cost` is always the value in your CSV.
+**Current product stage:** authenticated single-workspace MVP. The app supports CSV-based analytics and Supabase-backed account storage. It does not yet connect directly to AI providers, calculate live provider prices, offer team seats, or process subscriptions/payments.
 
-## Run locally
+## Current features
+
+- Email/password sign-up and sign-in through Supabase Auth.
+- Per-account workspace and profile settings.
+- CSV validation, preview, replace/append import, and CSV export.
+- Dashboard KPIs: AI cost, customer revenue, gross profit, and margin.
+- Monthly spend and revenue-vs-cost charts.
+- Customer profitability and model analytics.
+- USD, EUR, GBP, and INR display formatting. Currency selection does not convert imported amounts.
+- Clearly labelled generated demo data.
+- Row Level Security on workspaces, profiles, imports, and usage records.
+
+## Data accuracy
+
+The app uses the `ai_cost` and `customer_revenue` values supplied in the imported CSV. It does not fetch provider invoices or infer current token prices. Demo records are generated examples, not real customer usage.
+
+Profit = customer revenue − AI cost.
+
+Profit margin = profit ÷ customer revenue × 100. Margin is undefined when revenue is zero.
+
+## CSV format
+
+Required columns (any order):
+
+`date, customer_id, customer_name, ai_model, input_tokens, output_tokens, ai_cost, customer_revenue`
+
+Optional: `requests` (defaults to 1).
+
+Dates must use `YYYY-MM-DD`. Token and request counts must be whole non-negative numbers. Money values must be plain non-negative decimal numbers without currency symbols or thousands separators.
+
+The current browser upload limit is 5 MB and 20,000 rows per file.
+
+## Local development
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm test           # calculation + CSV validation tests
+cp .env.example .env.local
+npm run dev
+npm test
+npm run lint
 npm run typecheck
 npm run build
 ```
 
-## Rules implemented
-
-- **Profit** = Revenue − AI cost
-- **Profit margin** = Profit ÷ Revenue × 100, shown as “—” when revenue is 0
-- **Status:** Profitable (margin ≥ 20%), Low margin (0–20%), Loss-making (< 0%), No revenue (revenue = 0)
-
-## CSV format
-
-Required columns (any order; common aliases such as `model`, `cost`, `revenue` are accepted):
-
-`date, customer_id, customer_name, ai_model, input_tokens, output_tokens, ai_cost, customer_revenue`
-
-Optional: `requests` (defaults to 1 per row, so “Requests” on the Models page counts rows unless you provide it).
-
-Dates are `YYYY-MM-DD`. Tokens are whole numbers. Money values are plain non-negative numbers
-(no `$` or thousands separators). Validation is all-or-nothing and reports row and column.
-Limits: 5 MB / 20,000 rows (browser storage limit; lifted once on Supabase).
-
-## Project layout
-
-```
-app/                 pages (/, /customers, /models, /import, /settings)
-components/ui/       Card, KpiCard, DataTable, StatusBadge, States, DemoBanner…
-components/charts/   Recharts wrappers
-components/import/   dropzone, validation report, preview
-lib/calc.ts          all profit / margin / aggregation logic (unit-tested)
-lib/csv.ts           parser + validator + export + sample CSV
-lib/demo-data.ts     DEMO DATA generator
-lib/repository.ts    persistence interface + localStorage implementation  ← swap for Supabase
-lib/workspace-context.tsx  app state, talks only to the repository
-supabase/schema.sql  tables, indexes, row-level security
-```
-
-## Supabase foundation (Stage 1)
-
-Stage 1 adds cookie-aware Supabase browser/server clients, session-refresh middleware,
-public environment validation, and a non-blocking setup notice. It deliberately does
-**not** enable authentication, cloud persistence, or route protection yet. The existing
-localStorage/demo workspace remains the active data source.
-
-Install dependencies with `npm install`, then copy `.env.example` to `.env.local`
-and set:
+Set these public environment variables in `.env.local` and in the hosting provider:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-public-publishable-key
 ```
 
-The legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is accepted as a fallback. Never expose a
-service-role or secret key in a `NEXT_PUBLIC_` variable or browser code.
+The legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is accepted as a fallback. Never put a Supabase service-role or secret key in a `NEXT_PUBLIC_` variable or browser code.
 
-Before deployment, refresh and commit `package-lock.json` with the same npm version
-used by CI/Vercel, then run `npm test`, `npm run typecheck`, and `npm run build`.
-Do not configure production environment variables until the Stage 1 preview build
-passes. Authentication, workspace provisioning, RLS hardening, and transactional
-imports are later stages and must be reviewed before enabling real customer data.
+## Supabase database setup
 
-## Connect Supabase
+For a new Supabase project, run `supabase/schema.sql` in the SQL Editor.
 
-The UI only talks to the `DataRepository` interface in `lib/repository.ts`.
-Connecting Supabase means adding one implementation - no page changes.
+For a project that already has the original schema installed, run:
 
-1. **Create a project** at supabase.com → New project.
-2. **Create the tables:** SQL Editor → paste `supabase/schema.sql` → Run.
-3. **Enable Auth:** Authentication → Providers → enable Email (and/or Google).
-   Add `http://localhost:3000` and your production URL under Authentication → URL Configuration.
-4. **Keys:** Project Settings → API. Copy the Project URL and the `anon` public key into `.env.local`:
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-   ```
-   Never put the `service_role` key in the frontend. Row Level Security (already in the schema)
-   is what keeps each user to their own workspace.
-5. `npm install @supabase/supabase-js`
-6. **Add `lib/supabase-repository.ts`** (sketch):
-   ```ts
-   import { createClient } from "@supabase/supabase-js";
-   import type { DataRepository } from "./repository";
-   import type { StoredWorkspace, UsageRecord } from "./types";
+`supabase/migrations/20261215_workspace_isolation_hardening.sql`
 
-   const supabase = createClient(
-     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-   );
+The migration:
+- Enforces one workspace per authenticated user.
+- Enforces that a usage row's import belongs to the same workspace.
+- Grants the authenticated role the table and sequence privileges needed by the app.
+- Stops with an error if duplicate workspaces already exist; it does not delete or merge them.
 
-   export const supabaseRepository: DataRepository = {
-     async loadWorkspace() {
-       const { data: ws } = await supabase.from("workspaces").select("id").limit(1).maybeSingle();
-       if (!ws) return null;
-       // page through results: Supabase returns max 1000 rows per request
-       const records: UsageRecord[] = [];
-       for (let from = 0; ; from += 1000) {
-         const { data, error } = await supabase
-           .from("usage_records").select("*").eq("workspace_id", ws.id)
-           .order("usage_date").range(from, from + 999);
-         if (error) throw new Error(error.message);
-         records.push(...data.map((r) => ({
-           id: String(r.id), date: r.usage_date, customerId: r.customer_id,
-           customerName: r.customer_name, model: r.ai_model,
-           inputTokens: Number(r.input_tokens), outputTokens: Number(r.output_tokens),
-           aiCost: Number(r.ai_cost), revenue: Number(r.revenue), requests: Number(r.requests),
-         })));
-         if (data.length < 1000) break;
-       }
-       return { source: records.length ? "imported" : "empty", records } as StoredWorkspace;
-     },
-     // saveWorkspace: insert an `imports` row, then batch-insert usage_records (500 rows per request)
-     // loadSettings / saveSettings: read/write `workspaces` (name, currency) and `profiles`
-     async saveWorkspace() { /* … */ },
-     async loadSettings() { return null; },
-     async saveSettings() { /* … */ },
-   };
-   ```
-7. **Use it:** in `app/layout.tsx` pass it to the provider:
-   `<WorkspaceProvider repository={supabaseRepository}>`.
-8. **Add a sign-in page** (Supabase Auth UI or `supabase.auth.signInWithOtp`) and redirect
-   unauthenticated users to it. Remove the `demo` default or keep it for signed-out visitors.
+Keep Row Level Security enabled. Do not use the service-role key in the browser.
 
-Once volumes grow, move the aggregations (`byMonth`, `byCustomer`, `byModel`) into SQL views or
-RPC functions so the browser doesn't download every row.
+## Verification before real customer data
 
-## Deploy to Vercel
+1. Run the migration successfully in Supabase.
+2. Import a small test CSV in Account A and confirm it survives refresh and sign-out/sign-in.
+3. Sign in as Account B in a separate browser and confirm it cannot see Account A's records.
+4. Import a different test CSV in Account B.
+5. Sign back into both accounts and confirm each sees only its own records.
+6. Confirm a failed import leaves the previous successful import intact.
 
-1. Push the project to GitHub.
-2. vercel.com → Add New → Project → import the repo. Framework preset is detected as Next.js.
-3. Add the two `NEXT_PUBLIC_SUPABASE_*` environment variables (not needed for the demo-only MVP).
-4. Deploy. Add the resulting `https://….vercel.app` URL to Supabase → Authentication → URL Configuration.
-5. Optional: add your custom domain in Vercel → Settings → Domains.
+Automated tests and a successful deployment do not replace this two-account isolation test.
 
-Any Node host works too: `npm run build && npm start`.
+## Current limitations / next stages
 
-## Known MVP limits
+- No direct OpenAI, Anthropic, Google, or other provider billing/usage API integrations.
+- No automatic provider price catalogue or invoice reconciliation.
+- No multi-user teams, roles, invitations, or organization workspaces.
+- No subscription billing or paid-plan enforcement.
+- No scheduled reports, email alerts, or external integrations yet.
+- Analytics are calculated from imported records in the application; large-scale aggregation should move to database views or RPC functions.
 
-- Data and settings live in the browser (`localStorage`) - per device, not shared, ~5 MB.
-- No authentication, teams or billing.
-- Currency changes formatting only; values are never converted.
-- Requests default to 1 per row unless the CSV provides a `requests` column.
+These features require separate product decisions, provider credentials, and additional security/testing. Do not describe them as available until implemented and verified.
