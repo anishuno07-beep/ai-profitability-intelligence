@@ -1,6 +1,6 @@
 -- AI Profitability Intelligence: cloud workspace isolation hardening
--- Run this migration in Supabase SQL Editor before deploying the matching app code.
--- It intentionally aborts rather than deleting or merging any existing duplicate workspaces.
+-- Run in Supabase SQL Editor before deploying this branch.
+-- This migration never deletes or merges existing workspaces.
 
 do $$
 begin
@@ -16,8 +16,8 @@ end $$;
 create unique index if not exists workspaces_owner_id_uidx
   on public.workspaces (owner_id);
 
-alter table public.imports
-  add constraint imports_id_workspace_id_key unique (id, workspace_id);
+create unique index if not exists imports_id_workspace_id_uidx
+  on public.imports (id, workspace_id);
 
 alter table public.usage_records
   drop constraint if exists usage_records_import_fk;
