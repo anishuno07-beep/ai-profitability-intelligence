@@ -83,7 +83,7 @@ export function PageGate({
   children: ReactNode;
   requireRecords?: boolean;
 }) {
-  const { status, loadError, reload, records, loadDemo, resetEverything, storageError } =
+  const { status, loadError, reload, records, loadDemo, storageError } =
     useWorkspace();
 
   if (status === "loading") return <PageSkeleton />;
@@ -95,9 +95,6 @@ export function PageGate({
           message={loadError ?? "Unknown error."}
           onRetry={reload}
         />
-        <Button variant="secondary" onClick={() => void resetEverything()}>
-          Reset saved data and start with demo
-        </Button>
       </div>
     );
   }
