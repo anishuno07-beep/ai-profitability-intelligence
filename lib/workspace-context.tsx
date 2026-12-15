@@ -13,6 +13,7 @@ import { getDemoRecords } from "./demo-data";
 import { formatMoney, formatMoneyCompact } from "./format";
 import { localRepository, type DataRepository } from "./repository";
 import type { Settings, StoredWorkspace, UsageRecord } from "./types";
+import { createClient } from "./supabase/client";
 
 export const DEFAULT_SETTINGS: Settings = {
   profileName: "",
@@ -66,7 +67,9 @@ export function WorkspaceProvider({
     setStatus("loading");
     (async () => {
       try {
-        const [ws, st] = await Promise.all([repository.loadWorkspace(), repository.loadSettings()]);
+        // Load sequentially: both methods may provision the first workspace.
+        const ws = await repository.loadWorkspace();
+        const st = await repository.loadSettings();
         if (cancelled) return;
         if (ws) setWorkspace(ws);
         if (st) setSettings({ ...DEFAULT_SETTINGS, ...st });
@@ -82,6 +85,15 @@ export function WorkspaceProvider({
       cancelled = true;
     };
   }, [repository, nonce]);
+
+  useEffect(() => {
+    const client = createClient();
+    if (!client) return;
+    const { data } = client.auth.onAuthStateChange(() => {
+      setNonce((n) => n + 1);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   const persistWorkspace = useCallback(
     async (next: StoredWorkspace) => {
