@@ -4,6 +4,8 @@ import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { WorkspaceProvider } from "@/lib/workspace-context";
 import { supabaseRepository } from "@/lib/supabase-repository";
+import { localRepository } from "@/lib/repository";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   title: {
@@ -24,7 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <WorkspaceProvider repository={supabaseRepository}>
+        <WorkspaceProvider repository={getSupabasePublicEnv() ? supabaseRepository : localRepository}>
           <AppShell>{children}</AppShell>
         </WorkspaceProvider>
       </body>
