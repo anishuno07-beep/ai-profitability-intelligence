@@ -31,6 +31,7 @@ function SettingsContent() {
   const [form, setForm] = useState<Settings>(settings);
   const [saved, setSaved] = useState(false);
   const [confirming, setConfirming] = useState<null | "clear" | "reset">(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => setForm(settings), [settings]);
 
@@ -41,14 +42,19 @@ function SettingsContent() {
 
   const save = async () => {
     if (invalid) return;
-    await updateSettings({
-      ...form,
-      profileName: form.profileName.trim(),
-      profileEmail: form.profileEmail.trim(),
-      workspaceName: form.workspaceName.trim(),
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setActionError(null);
+    try {
+      await updateSettings({
+        ...form,
+        profileName: form.profileName.trim(),
+        profileEmail: form.profileEmail.trim(),
+        workspaceName: form.workspaceName.trim(),
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Could not save settings.");
+    }
   };
 
   const sourceLabel = source === "demo" ? "Demo data (generated sample)" : source === "imported" ? `Imported from ${fileName}` : "No data";
@@ -57,6 +63,7 @@ function SettingsContent() {
     <div className="space-y-6">
       <Card>
         <CardHeader title="Profile" description="Your profile details are saved to your cloud account." />
+        {actionError && <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{actionError}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" htmlFor="name">
             <input id="name" className={inputClass} value={form.profileName} onChange={(e) => setForm({ ...form, profileName: e.target.value })} autoComplete="name" />
@@ -121,16 +128,21 @@ function SettingsContent() {
             <p className="font-medium">
               {confirming === "clear"
                 ? `Delete all ${formatInt(records.length)} records from this browser?`
-                : "Reset settings and data, and return to the demo workspace?"}
+                : "Delete saved data and reset settings to a new empty workspace?"}
             </p>
             <p className="mt-1 text-red-800">This can’t be undone. Export first if you want a copy.</p>
             <div className="mt-3 flex gap-2">
               <Button
                 variant="danger"
                 onClick={async () => {
-                  if (confirming === "clear") await clearData();
-                  else await resetEverything();
-                  setConfirming(null);
+                  setActionError(null);
+                  try {
+                    if (confirming === "clear") await clearData();
+                    else await resetEverything();
+                    setConfirming(null);
+                  } catch (error) {
+                    setActionError(error instanceof Error ? error.message : "The operation could not be completed.");
+                  }
                 }}
               >
                 {confirming === "clear" ? "Yes, delete data" : "Yes, reset"}
