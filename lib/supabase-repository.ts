@@ -28,30 +28,46 @@ function requireClient(): SupabaseClient {
   return client;
 }
 
+async function findWorkspace(client: SupabaseClient, userId: string) {
+  return client
+    .from("workspaces")
+    .select("id,name,currency")
+    .eq("owner_id", userId)
+    .limit(1)
+    .maybeSingle();
+}
+
 async function getWorkspace(client: SupabaseClient): Promise<{ userId: string; workspace: WorkspaceRow; email: string }> {
   const { data: auth, error: authError } = await client.auth.getUser();
   if (authError || !auth.user) throw new Error("Your session has expired. Please sign in again.");
 
-  const { data: existing, error: lookupError } = await client
-    .from("workspaces")
-    .select("id,name,currency")
-    .eq("owner_id", auth.user.id)
-    .limit(1)
-    .maybeSingle();
+  const userId = auth.user.id;
+  const { data: existing, error: lookupError } = await findWorkspace(client, userId);
   if (lookupError) throw new Error("Could not load your workspace: " + lookupError.message);
 
   let workspace = existing as WorkspaceRow | null;
   if (!workspace) {
     const { data: created, error: createError } = await client
       .from("workspaces")
-      .insert({ owner_id: auth.user.id, name: "My Workspace", currency: "USD" })
+      .insert({ owner_id: userId, name: "My Workspace", currency: "USD" })
       .select("id,name,currency")
       .single();
-    if (createError || !created) throw new Error("Could not create your cloud workspace: " + (createError?.message ?? "Unknown error"));
-    workspace = created as WorkspaceRow;
+
+    if (createError?.code === "23505") {
+      // Another tab may have created the user's workspace at the same time.
+      const { data: raced, error: retryError } = await findWorkspace(client, userId);
+      if (retryError || !raced) {
+        throw new Error("Your workspace was created in another session but could not be loaded. Please refresh.");
+      }
+      workspace = raced as WorkspaceRow;
+    } else if (createError || !created) {
+      throw new Error("Could not create your cloud workspace: " + (createError?.message ?? "Unknown error"));
+    } else {
+      workspace = created as WorkspaceRow;
+    }
   }
 
-  return { userId: auth.user.id, workspace, email: auth.user.email ?? "" };
+  return { userId, workspace, email: auth.user.email ?? "" };
 }
 
 function fromRow(row: UsageRow): UsageRecord {
@@ -86,8 +102,8 @@ function toRow(record: UsageRecord, workspaceId: string, importId: string) {
 }
 
 /**
- * Cloud-backed repository. Every request uses the signed-in user's session;
- * database Row Level Security remains the authority for workspace isolation.
+ * Cloud-backed repository. All reads and writes use the authenticated user's
+ * Supabase session. RLS and the unique owner index enforce tenant boundaries.
  */
 export const supabaseRepository: DataRepository = {
   async loadWorkspace() {
@@ -100,9 +116,9 @@ export const supabaseRepository: DataRepository = {
       .order("created_at", { ascending: false })
       .limit(1);
     if (importError) throw new Error("Could not load import history: " + importError.message);
+
     const latest = imports?.[0];
-    if (!latest) return { source: "empty", records: [] };
-    if (latest.file_name === EMPTY_MARKER) return { source: "empty", records: [] };
+    if (!latest || latest.file_name === EMPTY_MARKER) return { source: "empty", records: [] };
 
     const records: UsageRecord[] = [];
     for (let from = 0; ; from += 1000) {
@@ -112,6 +128,7 @@ export const supabaseRepository: DataRepository = {
         .eq("workspace_id", workspace.id)
         .eq("import_id", latest.id)
         .order("usage_date", { ascending: true })
+        .order("id", { ascending: true })
         .range(from, from + 999);
       if (error) throw new Error("Could not load usage records: " + error.message);
       records.push(...((data ?? []) as UsageRow[]).map(fromRow));
@@ -130,11 +147,9 @@ export const supabaseRepository: DataRepository = {
     const client = requireClient();
     const { workspace } = await getWorkspace(client);
 
-    if (next.source === "demo") {
-      const { error } = await client.from("imports").delete().eq("workspace_id", workspace.id);
-      if (error) throw new Error("Could not clear cloud imports: " + error.message);
-      return;
-    }
+    // Demo data is an in-memory preview, never a command to delete cloud data.
+    // Users must use the explicit Clear all data action to remove saved records.
+    if (next.source === "demo") return;
 
     const fileName = next.source === "empty" ? EMPTY_MARKER : (next.fileName || "import.csv");
     const { data: newImport, error: importError } = await client
@@ -142,7 +157,9 @@ export const supabaseRepository: DataRepository = {
       .insert({ workspace_id: workspace.id, file_name: fileName, row_count: next.records.length })
       .select("id")
       .single();
-    if (importError || !newImport) throw new Error("Could not save import details: " + (importError?.message ?? "Unknown error"));
+    if (importError || !newImport) {
+      throw new Error("Could not save import details: " + (importError?.message ?? "Unknown error"));
+    }
 
     try {
       for (let start = 0; start < next.records.length; start += BATCH_SIZE) {
@@ -150,19 +167,27 @@ export const supabaseRepository: DataRepository = {
           toRow(record, workspace.id, newImport.id),
         );
         const { error } = await client.from("usage_records").insert(batch);
-        if (error) throw new Error(error.message);
+        if (error) throw new Error("Could not save usage records: " + error.message);
       }
 
-      // Keep the previous import until the new one is fully written.
+      // The prior import remains available until the replacement is fully written.
       const { error: cleanupError } = await client
         .from("imports")
         .delete()
         .eq("workspace_id", workspace.id)
         .neq("id", newImport.id);
-      if (cleanupError) throw new Error("New data was saved, but old import cleanup failed: " + cleanupError.message);
+      if (cleanupError) {
+        throw new Error("New data was saved, but previous import cleanup failed: " + cleanupError.message);
+      }
     } catch (error) {
-      // The import foreign key cascades, removing any partially inserted rows.
-      await client.from("imports").delete().eq("id", newImport.id);
+      // Deleting the import cascades to any rows from a partially completed write.
+      const { error: rollbackError } = await client.from("imports").delete().eq("id", newImport.id);
+      if (rollbackError) {
+        throw new Error(
+          (error instanceof Error ? error.message : "Import failed.") +
+          " Cleanup also failed; check the import history before retrying: " + rollbackError.message,
+        );
+      }
       throw error;
     }
   },
@@ -172,7 +197,7 @@ export const supabaseRepository: DataRepository = {
     const { userId, workspace, email } = await getWorkspace(client);
     const { data: profile, error } = await client
       .from("profiles")
-      .select("full_name,email")
+      .select("full_name")
       .eq("user_id", userId)
       .maybeSingle();
     if (error) throw new Error("Could not load profile settings: " + error.message);
