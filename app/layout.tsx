@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
 import { WorkspaceProvider } from "@/lib/workspace-context";
+import { supabaseRepository } from "@/lib/supabase-repository";
 
 export const metadata: Metadata = {
   title: {
@@ -23,7 +24,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <WorkspaceProvider>
+        <WorkspaceProvider repository={supabaseRepository}>
           <AppShell>{children}</AppShell>
         </WorkspaceProvider>
       </body>
