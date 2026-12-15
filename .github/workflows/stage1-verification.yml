@@ -27,6 +27,8 @@ jobs:
         run: npm install
       - name: Run tests
         run: npm test
+      - name: Lint
+        run: npm run lint
       - name: TypeScript check
         run: npm run typecheck
       - name: Production build
