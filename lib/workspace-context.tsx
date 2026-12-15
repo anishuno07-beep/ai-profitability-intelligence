@@ -85,12 +85,14 @@ export function WorkspaceProvider({
 
   const persistWorkspace = useCallback(
     async (next: StoredWorkspace) => {
-      setWorkspace(next);
       try {
         await repository.saveWorkspace(next);
+        setWorkspace(next);
         setStorageError(null);
       } catch (e) {
-        setStorageError(e instanceof Error ? e.message : "Could not save data.");
+        const message = e instanceof Error ? e.message : "Could not save data.";
+        setStorageError(message);
+        throw e;
       }
     },
     [repository],
@@ -146,7 +148,9 @@ export function WorkspaceProvider({
           await repository.saveSettings(s);
           setStorageError(null);
         } catch (e) {
-          setStorageError(e instanceof Error ? e.message : "Could not save settings.");
+          const message = e instanceof Error ? e.message : "Could not save settings.";
+          setStorageError(message);
+          throw e;
         }
       },
       resetEverything: async () => {
