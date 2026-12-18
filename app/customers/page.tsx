@@ -36,8 +36,8 @@ function downloadCustomerReport(customers: CustomerRow[]) {
     csvNumber(customer.margin === null ? null : Number(customer.margin.toFixed(2))),
     csvText(STATUS_LABELS[customer.status]),
   ].join(","));
-  const csv = [header.join(","), ...rows].join("\\r\\n");
-  const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+  const csv = [header.join(","), ...rows].join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
