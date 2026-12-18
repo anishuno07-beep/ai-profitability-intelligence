@@ -31,6 +31,15 @@ describe("buildProfitabilityInsights", () => {
     expect(ids).toContain("customer-no-revenue-C");
   });
 
+  it("does not flag a zero-cost customer as having AI cost but no revenue", () => {
+    const zeroCostRecord: UsageRecord = {
+      id: "zero", date: "2026-12-03", customerId: "ZERO", customerName: "Zero Cost",
+      model: "Model Z", inputTokens: 0, outputTokens: 0, aiCost: 0, revenue: 0, requests: 1,
+    };
+    const insights = buildProfitabilityInsights([zeroCostRecord]);
+    expect(insights.some((item) => item.id === "customer-no-revenue-ZERO")).toBe(false);
+  });
+
   it("identifies a model responsible for at least half of recorded AI cost", () => {
     const insights = buildProfitabilityInsights(records);
     expect(insights.some((item) => item.id === "model-cost-concentration-Model X")).toBe(true);
