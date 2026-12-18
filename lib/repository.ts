@@ -10,6 +10,7 @@ export interface DataRepository {
   saveWorkspace(workspace: StoredWorkspace): Promise<void>;
   loadSettings(): Promise<Settings | null>;
   saveSettings(settings: Settings): Promise<void>;
+  resetWorkspace(settings: Settings): Promise<void>;
 }
 
 const WORKSPACE_KEY = "api-intel:workspace:v1";
@@ -52,5 +53,24 @@ export const localRepository: DataRepository = {
   },
   async saveSettings(settings) {
     write(SETTINGS_KEY, settings);
+  },
+  async resetWorkspace(settings) {
+    // Best-effort rollback for the browser-only fallback if either write fails.
+    const previousWorkspace = window.localStorage.getItem(WORKSPACE_KEY);
+    const previousSettings = window.localStorage.getItem(SETTINGS_KEY);
+    try {
+      write(WORKSPACE_KEY, { source: "empty", records: [] });
+      write(SETTINGS_KEY, settings);
+    } catch (error) {
+      try {
+        if (previousWorkspace === null) window.localStorage.removeItem(WORKSPACE_KEY);
+        else window.localStorage.setItem(WORKSPACE_KEY, previousWorkspace);
+        if (previousSettings === null) window.localStorage.removeItem(SETTINGS_KEY);
+        else window.localStorage.setItem(SETTINGS_KEY, previousSettings);
+      } catch {
+        throw new StorageError("Reset failed and the browser could not restore the previous saved values. Check available browser storage.");
+      }
+      throw error;
+    }
   },
 };

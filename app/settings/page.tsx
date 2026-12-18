@@ -31,6 +31,7 @@ function SettingsContent() {
   const [form, setForm] = useState<Settings>(settings);
   const [saved, setSaved] = useState(false);
   const [confirming, setConfirming] = useState<null | "clear" | "reset">(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => setForm(settings), [settings]);
 
@@ -41,14 +42,19 @@ function SettingsContent() {
 
   const save = async () => {
     if (invalid) return;
-    await updateSettings({
-      ...form,
-      profileName: form.profileName.trim(),
-      profileEmail: form.profileEmail.trim(),
-      workspaceName: form.workspaceName.trim(),
-    });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setActionError(null);
+    try {
+      await updateSettings({
+        ...form,
+        profileName: form.profileName.trim(),
+        profileEmail: form.profileEmail.trim(),
+        workspaceName: form.workspaceName.trim(),
+      });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Could not save settings.");
+    }
   };
 
   const sourceLabel = source === "demo" ? "Demo data (generated sample)" : source === "imported" ? `Imported from ${fileName}` : "No data";
@@ -56,13 +62,14 @@ function SettingsContent() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader title="Profile" description="Stored in this browser only until you connect Supabase Auth." />
+        <CardHeader title="Profile" description="Your profile details are saved to your cloud account." />
+        {actionError && <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{actionError}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name" htmlFor="name">
             <input id="name" className={inputClass} value={form.profileName} onChange={(e) => setForm({ ...form, profileName: e.target.value })} autoComplete="name" />
           </Field>
-          <Field label="Email" htmlFor="email" hint={emailError ?? undefined}>
-            <input id="email" type="email" className={inputClass} value={form.profileEmail} onChange={(e) => setForm({ ...form, profileEmail: e.target.value })} autoComplete="email" aria-invalid={Boolean(emailError)} />
+          <Field label="Email" htmlFor="email" hint="This is your signed-in account email. Change it through account authentication settings.">
+            <input id="email" type="email" className={inputClass} value={form.profileEmail} readOnly autoComplete="email" />
           </Field>
         </div>
         {emailError && <p role="alert" className="mt-1 text-xs text-red-600">{emailError}</p>}
@@ -91,7 +98,7 @@ function SettingsContent() {
       </Card>
 
       <Card>
-        <CardHeader title="Data management" description="Everything is stored in this browser until you connect Supabase." />
+        <CardHeader title="Data management" description="Your imported records and settings are saved to your cloud workspace." />
         <dl className="mb-5 grid gap-3 text-sm sm:grid-cols-3">
           <div><dt className="text-xs text-stone-500">Current data</dt><dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium">{sourceLabel}{source === "demo" && <DataSourceBadge />}</dd></div>
           <div><dt className="text-xs text-stone-500">Records</dt><dd className="mt-0.5 font-medium tabular">{formatInt(records.length)}</dd></div>
@@ -120,17 +127,22 @@ function SettingsContent() {
           <div role="alertdialog" aria-label="Confirm" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
             <p className="font-medium">
               {confirming === "clear"
-                ? `Delete all ${formatInt(records.length)} records from this browser?`
-                : "Reset settings and data, and return to the demo workspace?"}
+                ? `Delete all ${formatInt(records.length)} saved records from this workspace?`
+                : "Delete saved data and reset settings to a new empty workspace?"}
             </p>
             <p className="mt-1 text-red-800">This can’t be undone. Export first if you want a copy.</p>
             <div className="mt-3 flex gap-2">
               <Button
                 variant="danger"
                 onClick={async () => {
-                  if (confirming === "clear") await clearData();
-                  else await resetEverything();
-                  setConfirming(null);
+                  setActionError(null);
+                  try {
+                    if (confirming === "clear") await clearData();
+                    else await resetEverything();
+                    setConfirming(null);
+                  } catch (error) {
+                    setActionError(error instanceof Error ? error.message : "The operation could not be completed.");
+                  }
                 }}
               >
                 {confirming === "clear" ? "Yes, delete data" : "Yes, reset"}

@@ -47,7 +47,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         });
         if (authError) throw authError;
         const requestedNext = searchParams.get("next") || "/";
-        const safeNext = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\\\") ? requestedNext : "/";
+        const safeNext = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\\\") && !/[\u0000-\u001f]/.test(requestedNext) ? requestedNext : "/";
         router.replace(safeNext);
         router.refresh();
       }
@@ -66,7 +66,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           <p className="text-sm font-semibold text-emerald-700">AI PROFITABILITY INTELLIGENCE</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight text-stone-900">{isSignup ? "Create your account" : "Welcome back"}</h1>
           <p className="mt-2 text-sm leading-6 text-stone-500">
-            {isSignup ? "Create an account to sign in. Cloud workspace storage will be connected in a later stage." : "Sign in to continue to your profitability workspace."}
+            {isSignup ? "Create an account to save your profitability workspace securely in the cloud." : "Sign in to continue to your profitability workspace."}
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             {isSignup ? "Sign in" : "Create an account"}
           </Link>
         </p>
-        <p className="mt-6 text-center text-xs text-stone-400">Authentication is enabled here; cloud data isolation is a separate upcoming stage.</p>
+        <p className="mt-6 text-center text-xs text-stone-400">Your workspace data is stored in your account.</p>
       </section>
     </main>
   );
