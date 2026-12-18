@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import { byCustomer, totalsOf, type CustomerRow } from "@/lib/calc";
 import { formatPercent } from "@/lib/format";
 import type { ProfitStatus } from "@/lib/types";
@@ -14,6 +14,39 @@ import { ProfitText, STATUS_LABELS, StatusBadge } from "@/components/ui/StatusBa
 
 type Filter = "all" | ProfitStatus;
 const FILTERS: Filter[] = ["all", "profitable", "low-margin", "loss", "no-revenue"];
+
+/** Quote CSV cells and neutralize spreadsheet formulas in untrusted text fields. */
+function csvText(value: string): string {
+  const safe = /^[\\s]*[=+@-]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function csvNumber(value: number | null): string {
+  return value === null ? "" : String(value);
+}
+
+function downloadCustomerReport(customers: CustomerRow[]) {
+  const header = ["customer_id", "customer_name", "revenue", "ai_cost", "gross_profit", "profit_margin_percent", "status"];
+  const rows = customers.map((customer) => [
+    csvText(customer.customerId),
+    csvText(customer.customerName),
+    csvNumber(customer.revenue),
+    csvNumber(customer.cost),
+    csvNumber(customer.profit),
+    csvNumber(customer.margin === null ? null : Number(customer.margin.toFixed(2))),
+    csvText(STATUS_LABELS[customer.status]),
+  ].join(","));
+  const csv = [header.join(","), ...rows].join("\r\n");
+  const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = `customer-profitability-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
 
 function CustomersContent() {
   const { records, money } = useWorkspace();
@@ -89,16 +122,27 @@ function CustomersContent() {
       <DemoBanner />
       <Card padded={false}>
         <div className="flex flex-col gap-3 border-b border-stone-200 p-4 sm:p-5">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search customers by name or ID"
-              aria-label="Search customers"
-              className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm placeholder:text-stone-400"
-            />
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative min-w-0 flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search customers by name or ID"
+                aria-label="Search customers"
+                className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm placeholder:text-stone-400"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => downloadCustomerReport(visible)}
+              disabled={visible.length === 0}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" aria-hidden />
+              Export filtered CSV
+            </button>
           </div>
           <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Filter by status">
             {FILTERS.map((f) => (
