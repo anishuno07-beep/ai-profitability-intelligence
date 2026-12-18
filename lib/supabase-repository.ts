@@ -209,6 +209,12 @@ export const supabaseRepository: DataRepository = {
     };
   },
 
+  async resetWorkspace(_settings: Settings) {
+    const client = requireClient();
+    const { error } = await client.rpc("reset_my_workspace");
+    if (error) throw new Error("Could not reset workspace: " + error.message);
+  },
+
   async saveSettings(settings: Settings) {
     const client = requireClient();
     const { userId, workspace, email } = await getWorkspace(client);
