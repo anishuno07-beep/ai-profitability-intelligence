@@ -28,3 +28,40 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+
+@media print {
+  @page {
+    size: auto;
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+    color: #111827 !important;
+  }
+  aside,
+  header,
+  nav,
+  button,
+  .print\\:hidden {
+    display: none !important;
+  }
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #financial-report {
+    max-width: none !important;
+  }
+  #financial-report > * {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  tr {
+    break-inside: avoid;
+  }
+}
