@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   },
   description:
     "Understand AI API expenses, customer-wise costs, revenue and profitability for your AI startup.",
+  verification: {
+    google: "Cwg3Ey7BYAnbk0dl4T6Yn7NxOQzJ8VVFUqOMAd-S9qo",
+  },
 };
 
 export const viewport: Viewport = {
