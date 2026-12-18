@@ -127,7 +127,7 @@ function SettingsContent() {
           <div role="alertdialog" aria-label="Confirm" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-900">
             <p className="font-medium">
               {confirming === "clear"
-                ? `Delete all ${formatInt(records.length)} records from this browser?`
+                ? `Delete all ${formatInt(records.length)} saved records from this workspace?`
                 : "Delete saved data and reset settings to a new empty workspace?"}
             </p>
             <p className="mt-1 text-red-800">This can’t be undone. Export first if you want a copy.</p>
