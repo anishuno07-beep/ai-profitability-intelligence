@@ -10,6 +10,7 @@ export interface DataRepository {
   saveWorkspace(workspace: StoredWorkspace): Promise<void>;
   loadSettings(): Promise<Settings | null>;
   saveSettings(settings: Settings): Promise<void>;
+  resetWorkspace(settings: Settings): Promise<void>;
 }
 
 const WORKSPACE_KEY = "api-intel:workspace:v1";
