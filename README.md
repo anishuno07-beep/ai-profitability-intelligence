@@ -65,6 +65,10 @@ For a project that already has the original schema installed, run:
 
 `supabase/migrations/20261215_workspace_isolation_hardening.sql`
 
+For the atomic **Reset workspace** action, also run:
+
+`supabase/migrations/20261218_atomic_workspace_reset.sql`
+
 The migration:
 - Enforces one workspace per authenticated user.
 - Enforces that a usage row's import belongs to the same workspace.
