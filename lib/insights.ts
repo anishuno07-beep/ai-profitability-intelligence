@@ -51,7 +51,10 @@ export function buildProfitabilityInsights(records: UsageRecord[]): Profitabilit
     });
   }
 
-  const noRevenueCustomers = customers.filter((customer) => customer.status === "no-revenue");
+  // Only flag customers who actually incurred AI cost and have no recorded revenue.
+  const noRevenueCustomers = customers.filter(
+    (customer) => customer.status === "no-revenue" && customer.cost > 0,
+  );
   for (const customer of noRevenueCustomers) {
     insights.push({
       id: `customer-no-revenue-${customer.customerId}`,
