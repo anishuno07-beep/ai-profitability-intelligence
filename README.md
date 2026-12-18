@@ -12,6 +12,8 @@ AI usage profitability analytics for teams that need to understand customer reve
 - Dashboard KPIs: AI cost, customer revenue, gross profit, and margin.
 - Monthly spend and revenue-vs-cost charts.
 - Customer profitability and model analytics.
+- Explainable Insights for loss-making customers, low margins, and spending concentration.
+- Financial Reports with monthly and customer-wise performance tables, CSV exports, and print-to-PDF.
 - USD, EUR, GBP, and INR display formatting. Currency selection does not convert imported amounts.
 - Clearly labelled generated demo data.
 - Row Level Security on workspaces, profiles, imports, and usage records.
@@ -96,5 +98,6 @@ Automated tests and a successful deployment do not replace this two-account isol
 - No subscription billing or paid-plan enforcement.
 - No scheduled reports, email alerts, or external integrations yet.
 - Analytics are calculated from imported records in the application; large-scale aggregation should move to database views or RPC functions.
+- No independent security audit or external penetration test has been completed; review access controls and deployment configuration before onboarding real businesses.
 
 These features require separate product decisions, provider credentials, and additional security/testing. Do not describe them as available until implemented and verified.
