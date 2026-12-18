@@ -5,6 +5,12 @@ import { getSupabasePublicEnv } from "./lib/supabase/env";
 const AUTH_PATHS = ["/auth/login", "/auth/signup", "/auth/callback"];
 
 export async function middleware(request: NextRequest) {
+  // Search-engine discovery files must remain public; do not redirect crawlers to login.
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/sitemap.xml" || pathname === "/robots.txt") {
+    return NextResponse.next({ request });
+  }
+
   const env = getSupabasePublicEnv();
 
   // Without Supabase configuration, preserve the original demo experience.
@@ -25,7 +31,6 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user }, error } = await supabase.auth.getUser();
-  const pathname = request.nextUrl.pathname;
   const isAuthPath = AUTH_PATHS.some((path) => pathname === path || pathname.startsWith(path + "/"));
 
   if (isAuthPath) {
