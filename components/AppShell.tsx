@@ -10,6 +10,7 @@ import {
   Settings as SettingsIcon,
   TrendingUp,
   Lightbulb,
+  FileBarChart,
   LogOut,
   type LucideIcon,
 } from "lucide-react";
@@ -32,6 +33,7 @@ const NAV: NavItem[] = [
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/models", label: "Models", icon: Cpu },
   { href: "/insights", label: "Insights", icon: Lightbulb },
+  { href: "/reports", label: "Reports", icon: FileBarChart },
   { href: "/import", label: "Import", icon: Upload },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ];
@@ -146,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-stone-200 bg-white lg:hidden"
       >
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-7">
           {NAV.map(({ href, label, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
