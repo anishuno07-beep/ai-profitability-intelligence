@@ -176,8 +176,7 @@ export function WorkspaceProvider({
       resetEverything: async () => {
         const emptyWorkspace: StoredWorkspace = { source: "empty", records: [] };
         const emptySettings = { ...DEFAULT_SETTINGS, workspaceName: "My Workspace" };
-        await repository.saveWorkspace(emptyWorkspace);
-        await repository.saveSettings(emptySettings);
+        await repository.resetWorkspace(emptySettings);
         setWorkspace(emptyWorkspace);
         setSettings(emptySettings);
         setStorageError(null);
