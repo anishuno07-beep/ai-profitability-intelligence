@@ -112,7 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-stone-900">{settings.workspaceName}</p>
               <p className="truncate text-xs text-stone-500">
-                {settings.profileName || "Profile not set"}
+                {status === "loading" ? "Loading profile…" : settings.profileName || "Add your name in Settings"}
               </p>
             </div>
           </div>
