@@ -29,7 +29,7 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/customers", label: "Customers", icon: Users },
   { href: "/models", label: "Models", icon: Cpu },
   { href: "/insights", label: "Insights", icon: Lightbulb },
@@ -39,7 +39,7 @@ const NAV: NavItem[] = [
 ];
 
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function Logo() {
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.refresh();
   }
 
-  if (pathname.startsWith("/auth/")) return <>{children}</>;
+  if (pathname.startsWith("/auth/") || pathname === "/") return <>{children}</>;
   const initial = (settings.profileName || settings.workspaceName || "U").trim()[0]?.toUpperCase();
 
   return (
@@ -79,7 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-stone-200 bg-white lg:flex">
         <div className="px-5 py-5">
-          <Link href="/" aria-label="AI Profitability Intelligence home">
+          <Link href="/dashboard" aria-label="AI Profitability Intelligence dashboard">
             <Logo />
           </Link>
         </div>
