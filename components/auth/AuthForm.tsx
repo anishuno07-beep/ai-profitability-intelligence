@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeNextPath } from "@/lib/safe-next";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const router = useRouter();
@@ -35,7 +36,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         });
         if (authError) throw authError;
         if (data.session) {
-          router.replace("/");
+          router.replace("/dashboard");
           router.refresh();
         } else {
           setNotice("Account created. Check your email for the confirmation link, then sign in.");
@@ -46,8 +47,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           password,
         });
         if (authError) throw authError;
-        const requestedNext = searchParams.get("next") || "/";
-        const safeNext = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\\\") && !/[\u0000-\u001f]/.test(requestedNext) ? requestedNext : "/";
+        const safeNext = safeNextPath(searchParams.get("next"));
         router.replace(safeNext);
         router.refresh();
       }
