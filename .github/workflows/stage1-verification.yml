@@ -3,12 +3,14 @@ name: Application verification
 on:
   push:
     branches:
+      - main
       - feature/supabase-stage1
       - feature/auth-stage2
       - feature/saas-hardening-and-completion
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,7 +27,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Run tests
         run: npm test
       - name: TypeScript check
