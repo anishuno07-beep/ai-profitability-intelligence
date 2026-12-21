@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { safeNextPath } from "@/lib/safe-next";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const requestedNext = request.nextUrl.searchParams.get("next") || "/dashboard";
-  const next = requestedNext.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\\\") && !/[\u0000-\u001f]/.test(requestedNext) ? requestedNext : "/dashboard";
+  const next = safeNextPath(request.nextUrl.searchParams.get("next"));
   const origin = request.nextUrl.origin;
 
   if (code) {
