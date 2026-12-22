@@ -64,8 +64,8 @@ export default function LandingPage() {
             <TrendingUp className="h-5 w-5" />
           </span>
           <span className="text-sm font-bold leading-tight tracking-tight sm:text-base">
-            AI Profitability
-            <span className="block font-medium text-stone-500">Intelligence</span>
+            TECHIES
+            <span className="block font-medium text-stone-500">AI Profitability Intelligence</span>
           </span>
         </Link>
         <nav className="flex items-center gap-3">
@@ -98,7 +98,7 @@ export default function LandingPage() {
               Sign in
             </Link>
           </div>
-          <p className="mt-5 text-xs text-stone-500">Built by Anish Singh · AI cost and profitability analytics</p>
+          <p className="mt-5 text-xs text-stone-500">A Techies product · Created by Anish Singh</p>
         </div>
 
         <div className="relative">
@@ -193,7 +193,7 @@ export default function LandingPage() {
       </section>
 
       <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© {new Date().getFullYear()} AI Profitability Intelligence. Built by Anish Singh.</p>
+        <p>© {new Date().getFullYear()} Techies · AI Profitability Intelligence. Created by Anish Singh.</p>
         <div className="flex flex-wrap gap-x-5 gap-y-2"><Link href="/about" className="hover:text-stone-900">About</Link><Link href="/resources" className="hover:text-stone-900">Resources</Link><Link href="/contact" className="hover:text-stone-900">Contact</Link><Link href="/privacy-policy" className="hover:text-stone-900">Privacy</Link><Link href="/terms" className="hover:text-stone-900">Terms</Link><Link href="/auth/login" className="hover:text-stone-900">Sign in</Link><Link href="/auth/signup" className="hover:text-stone-900">Get started</Link></div>
       </footer>
     </main>
