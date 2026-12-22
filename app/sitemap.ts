@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/resources/ai-costs-vs-revenue",
     "/resources/ai-unit-economics",
     "/resources/csv-profitability-data",
+    "/resources/robotics-starter",
+    "/resources/ai-api-cost-basics",
   ];
 
   return paths.map((path) => ({
