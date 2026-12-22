@@ -7,6 +7,8 @@ export const metadata: Metadata = {
 };
 
 const articles = [
+  { href: "/resources/robotics-starter", title: "Plan your first microcontroller robotics project", desc: "Choose a measurable problem, check component compatibility and test a project safely." },
+  { href: "/resources/ai-api-cost-basics", title: "A practical way to track AI API costs", desc: "Understand usage records, model pricing and the difference between AI cost and total business cost." },
   { href: "/resources/ai-costs-vs-revenue", title: "AI costs vs customer revenue: the basics", desc: "Understand the difference between usage costs, revenue and gross profit." },
   { href: "/resources/ai-unit-economics", title: "A beginner's guide to AI SaaS unit economics", desc: "Learn why customer-level costs and margins matter when building an AI product." },
   { href: "/resources/csv-profitability-data", title: "Preparing clean data for a profitability report", desc: "A practical checklist for dates, costs, revenue and customer records." },
