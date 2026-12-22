@@ -194,7 +194,7 @@ export default function LandingPage() {
 
       <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs text-stone-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>© {new Date().getFullYear()} AI Profitability Intelligence. Built by Anish Singh.</p>
-        <div className="flex gap-5"><Link href="/auth/login" className="hover:text-stone-900">Sign in</Link><Link href="/auth/signup" className="hover:text-stone-900">Get started</Link></div>
+        <div className="flex flex-wrap gap-x-5 gap-y-2"><Link href="/about" className="hover:text-stone-900">About</Link><Link href="/resources" className="hover:text-stone-900">Resources</Link><Link href="/contact" className="hover:text-stone-900">Contact</Link><Link href="/privacy-policy" className="hover:text-stone-900">Privacy</Link><Link href="/terms" className="hover:text-stone-900">Terms</Link><Link href="/auth/login" className="hover:text-stone-900">Sign in</Link><Link href="/auth/signup" className="hover:text-stone-900">Get started</Link></div>
       </footer>
     </main>
   );
