@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
-const siteName = "AI Profitability Intelligence by Anish";
+const siteName = "Techies · AI Profitability Intelligence";
 const siteUrl = "https://ai-profitability-intelligence.vercel.app";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   applicationName: siteName,
   authors: [{ name: "Anish Singh" }],
   creator: "Anish Singh",
-  publisher: "Anish Singh",
+  publisher: "Techies",
   title: {
     default: siteName,
     template: `%s · ${siteName}`,
@@ -41,7 +41,7 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: siteName,
-  alternateName: ["AI Profitability Intelligence", "AI Profitability Intelligence SaaS"],
+  alternateName: ["AI Profitability Intelligence", "Techies AI Profitability Intelligence"],
   url: siteUrl,
   description:
     "AI Profitability Intelligence by Anish Singh. Understand AI API expenses, customer-wise costs, revenue and profitability for your AI startup.",
@@ -50,8 +50,8 @@ const websiteJsonLd = {
     name: "Anish Singh",
   },
   publisher: {
-    "@type": "Person",
-    name: "Anish Singh",
+    "@type": "Organization",
+    name: "Techies",
   },
 };
 
