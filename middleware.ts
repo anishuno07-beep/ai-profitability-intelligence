@@ -3,6 +3,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicEnv } from "./lib/supabase/env";
 
 const AUTH_PATHS = ["/auth/login", "/auth/signup", "/auth/callback"];
+const PUBLIC_CONTENT_PATHS = [
+  "/about",
+  "/contact",
+  "/privacy-policy",
+  "/terms",
+  "/resources",
+];
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
@@ -37,8 +44,13 @@ export async function middleware(request: NextRequest) {
     return response;
   }
 
-  // The product landing page is public; only the workspace requires authentication.
-  if (pathname === "/") {
+  // Public marketing and educational pages must be readable without an account.
+  // Keep workspace/product routes protected by authentication.
+  const isPublicContentPath = PUBLIC_CONTENT_PATHS.some(
+    (path) => pathname === path || pathname.startsWith(path + "/")
+  );
+
+  if (pathname === "/" || isPublicContentPath) {
     return response;
   }
 
